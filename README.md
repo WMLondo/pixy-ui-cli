@@ -1,11 +1,15 @@
 # pixy-ui
 
-The command of pixy-ui. It signs in to the documentation service of the owner and installs the library in an app. This package has no
-component, style or token: without an account it downloads nothing.
+The command of pixy-ui. It signs in to the documentation service of the owner and installs the library in an app. This
+package has no component, style or token: without an account it downloads nothing.
 
-## Use it
+## Requirements
 
-It needs Node.js 22 or later.
+- Node.js 22 or later.
+- An account in the pixy-ui service.
+- An app of Expo, Next.js, or React with Vite. Run the commands in its folder, where its `package.json` is.
+
+## Quick start
 
 ```sh
 npx pixy-ui login
@@ -13,18 +17,112 @@ npx pixy-ui init
 npx pixy-ui add button
 ```
 
-`npx pixy-ui --help` lists every command.
+`login` opens the browser to approve this computer. `init` asks for the [mode](#modes) and sets up the styles of the app.
+`add` copies a component into it, in the mode `copy`.
+
+## Modes
+
+`init` asks how to install the library. The answer is kept in `pixy-ui.json`.
+
+| Mode      | What the app gets                              | Components come with | New versions come with |
+| --------- | ---------------------------------------------- | -------------------- | ---------------------- |
+| `copy`    | The source, which you can change               | `add`                | `update`               |
+| `package` | The compiled packages, which you do not change | `init`               | `install`              |
+
+### Copy
+
+The code goes into `src/components/pixy`, or into `components/pixy` if the app has no `src/`. Components are copied with
+everything that they use, and the packages that they need are installed.
+
+`update` does not write over a file that you changed. If the library changed it too, the new one is written next to it
+with the `.new` extension, for you to merge.
+
+### Package
+
+The packages are saved in `.pixy-ui/` and installed from there. Commit that folder with your app: CI installs from it,
+without a token.
+
+## Commands
+
+| Command               | What it does                                               |
+| --------------------- | ---------------------------------------------------------- |
+| `login`               | Opens the browser to approve this computer                 |
+| `logout`              | Revokes the token of this computer                         |
+| `status`              | Says who is signed in, and the mode and version of the app |
+| `init`                | Sets up tokens and styles in the app                       |
+| `add <component…>`    | Copies components into the app (mode `copy`)               |
+| `update [component…]` | Brings the newest version without writing over changes     |
+| `list`                | Lists what there is for the app, and what is installed     |
+| `install [version]`   | Adds the compiled packages to the app (mode `package`)     |
+
+| Option              | Commands                   | What it does                      |
+| ------------------- | -------------------------- | --------------------------------- |
+| `--version <x.y.z>` | `init`, `add`              | Uses a published version          |
+| `--mode <mode>`     | `init`                     | `copy` or `package`               |
+| `--all`             | `add`                      | Adds every component              |
+| `--dry-run`         | `add`, `update`, `install` | Says what would happen            |
+| `-y`, `--yes`       | `init`                     | Takes the default answer: `copy`  |
+| `-h`, `--help`      | All                        | Shows the help                    |
+| `-v`, `--version`   | Alone                      | Shows the version of this program |
+
+A component can be written as `alert-dialog` or `AlertDialog`. The app has one version for all its components, so
+`add --version` with another one moves all of them.
+
+If a command fails while it changes the app, the files that it changed are put back as they were.
+
+## Setup of the app
+
+- **Next.js and Vite**: adds the styles to the CSS entry, and the Inter font. It needs Tailwind CSS 4: if the app does not
+  have it, `init` says what to add.
+- **Expo**: adds the styles, sets up Metro for Uniwind and puts the app inside `UIProvider`. It needs a development build:
+  Expo Go does not work.
+
+What `init` cannot change safely, it leaves as it is and says how to do it by hand.
+
+## CI, Docker and EAS
+
+`login` needs a person at a terminal. Without one, set a download token, which you create in the page "Access tokens" of
+the service.
+
+| Variable        | What it does                                                                            |
+| --------------- | --------------------------------------------------------------------------------------- |
+| `PIXY_UI_TOKEN` | A download token. It wins over `login`                                                  |
+| `PIXY_UI_URL`   | Another service, instead of `https://ui.pixy.net`. `https` only, or `http` on localhost |
+
+Without a terminal, `init` needs `--mode` or `--yes`.
+
+## Files and security
+
+| File                                 | What it has                                   |
+| ------------------------------------ | --------------------------------------------- |
+| `pixy-ui.json`, in the app           | Platform, mode and version. Never a token     |
+| `~/.config/pixy-ui/credentials.json` | The token of `login`. Only its owner reads it |
+| `~/.cache/pixy-ui/<version>/`        | The downloads of each version                 |
+
+`XDG_CONFIG_HOME` moves the credentials. A token is only sent to the service that it is for, and downloads are checked
+against the SHA-256 of their manifest.
 
 ## Work on it
+
+The tests run the TypeScript source directly, which needs Node.js 22.18 or later.
 
 ```sh
 pnpm install
 pnpm run check-types
 pnpm run lint
+pnpm run format:check
 pnpm run test
 pnpm run build
 node dist/bin.js --help
 ```
+
+| Path            | What is there                                            |
+| --------------- | -------------------------------------------------------- |
+| `src/bin.ts`    | The entry of the program                                 |
+| `src/commands/` | One file for each command                                |
+| `src/setup/`    | The changes that `init` makes in web and native apps     |
+| `src/testing/`  | Fake system, service, app and packages for the tests     |
+| `src/system.ts` | What the commands touch outside: processes, network, etc |
 
 ## Publish it
 
