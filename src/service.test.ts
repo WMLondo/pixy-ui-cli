@@ -17,7 +17,12 @@ const input = { positionals: [], flags };
 const saved = { url: URL, token: TOKEN, email: 'ana@example.com', expiresAt: '2027-03-01T00:00:00.000Z' };
 
 describe('the address of the service', () => {
-  for (const address of ['http://ui.pixy.net', 'ftp://ui.pixy.net', 'https://ana:secret@ui.pixy.net', 'nothing']) {
+  for (const address of [
+    'http://ui.pixydev.net',
+    'ftp://ui.pixydev.net',
+    'https://ana:secret@ui.pixydev.net',
+    'nothing',
+  ]) {
     it(`refuses ${address}`, () => {
       const { system } = createTestSystem({ env: { PIXY_UI_URL: address } });
       assert.throws(() => serviceUrl(system), /has to be an address with https/);

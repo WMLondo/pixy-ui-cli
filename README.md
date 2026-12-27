@@ -84,10 +84,10 @@ What `init` cannot change safely, it leaves as it is and says how to do it by ha
 `login` needs a person at a terminal. Without one, set a download token, which you create in the page "Access tokens" of
 the service.
 
-| Variable        | What it does                                                                            |
-| --------------- | --------------------------------------------------------------------------------------- |
-| `PIXY_UI_TOKEN` | A download token. It wins over `login`                                                  |
-| `PIXY_UI_URL`   | Another service, instead of `https://ui.pixy.net`. `https` only, or `http` on localhost |
+| Variable        | What it does                                                                               |
+| --------------- | ------------------------------------------------------------------------------------------ |
+| `PIXY_UI_TOKEN` | A download token. It wins over `login`                                                     |
+| `PIXY_UI_URL`   | Another service, instead of `https://ui.pixydev.net`. `https` only, or `http` on localhost |
 
 Without a terminal, `init` needs `--mode` or `--yes`.
 

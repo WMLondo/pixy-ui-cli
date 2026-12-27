@@ -6,7 +6,7 @@ import type { Registry, RegistryItem } from '../registry.ts';
 import type { System } from '../system.ts';
 import { createTestSystem } from './system.ts';
 
-export const URL = 'https://ui.pixy.net';
+export const URL = 'https://ui.pixydev.net';
 export const TOKEN = 'pixy_pkg_a_token_of_the_tests';
 
 export const item = (name: string, content: string, rest: Partial<RegistryItem> = {}): RegistryItem => ({

@@ -2,7 +2,7 @@ import { type Credentials, readCredentials } from './credentials.ts';
 import { CliError } from './errors.ts';
 import type { System } from './system.ts';
 
-export const DEFAULT_URL = 'https://ui.pixy.net';
+export const DEFAULT_URL = 'https://ui.pixydev.net';
 const LOCAL_HOSTS: ReadonlyArray<string> = ['localhost', '127.0.0.1', '[::1]'];
 
 /** A token only travels to `https`, or to this computer. */

@@ -1,6 +1,6 @@
 {
   "name": "pixy-ui",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "The command of pixy-ui: signs in and installs the library in an app. It has no library code.",
   "keywords": [
     "cli",
@@ -8,7 +8,7 @@
   ],
   "homepage": "https://github.com/WMLondo/pixy-ui-cli#readme",
   "bugs": "https://github.com/WMLondo/pixy-ui-cli/issues",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "author": "Alejandro Zavala",
   "repository": {
     "type": "git",
