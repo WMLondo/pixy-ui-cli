@@ -1,0 +1,49 @@
+{
+  "name": "pixy-ui",
+  "version": "1.0.0",
+  "description": "The command of pixy-ui: signs in and installs the library in an app. It has no library code.",
+  "keywords": [
+    "cli",
+    "pixy-ui"
+  ],
+  "homepage": "https://github.com/WMLondo/pixy-ui-cli#readme",
+  "bugs": "https://github.com/WMLondo/pixy-ui-cli/issues",
+  "license": "UNLICENSED",
+  "author": "Alejandro Zavala",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WMLondo/pixy-ui-cli.git"
+  },
+  "bin": {
+    "pixy-ui": "dist/bin.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check-types": "tsc --noEmit",
+    "test": "node --test",
+    "lint": "oxlint",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "prepublishOnly": "pnpm run check-types && pnpm run lint && pnpm run test && pnpm run build"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.9.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "typescript": "~6.0.3"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@11.25.0"
+}
