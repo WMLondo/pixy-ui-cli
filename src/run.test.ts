@@ -14,6 +14,7 @@ const commandsWith = (status: Command): Commands => ({
   update: nothing,
   list: nothing,
   install: nothing,
+  skill: nothing,
 });
 
 describe('run', () => {

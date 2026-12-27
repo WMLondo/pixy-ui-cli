@@ -54,21 +54,32 @@ without a token.
 | `update [component…]` | Brings the newest version without writing over changes     |
 | `list`                | Lists what there is for the app, and what is installed     |
 | `install [version]`   | Adds the compiled packages to the app (mode `package`)     |
+| `skill add migrate`   | Adds the skill with which an agent migrates to pixy-ui     |
 
-| Option              | Commands                   | What it does                      |
-| ------------------- | -------------------------- | --------------------------------- |
-| `--version <x.y.z>` | `init`, `add`              | Uses a published version          |
-| `--mode <mode>`     | `init`                     | `copy` or `package`               |
-| `--all`             | `add`                      | Adds every component              |
-| `--dry-run`         | `add`, `update`, `install` | Says what would happen            |
-| `-y`, `--yes`       | `init`                     | Takes the default answer: `copy`  |
-| `-h`, `--help`      | All                        | Shows the help                    |
-| `-v`, `--version`   | Alone                      | Shows the version of this program |
+| Option              | Commands                            | What it does                      |
+| ------------------- | ----------------------------------- | --------------------------------- |
+| `--version <x.y.z>` | `init`, `add`, `skill`              | Uses a published version          |
+| `--mode <mode>`     | `init`                              | `copy` or `package`               |
+| `--all`             | `add`                               | Adds every component              |
+| `--dry-run`         | `add`, `update`, `install`, `skill` | Says what would happen            |
+| `-y`, `--yes`       | `init`                              | Takes the default answer: `copy`  |
+| `-h`, `--help`      | All                                 | Shows the help                    |
+| `-v`, `--version`   | Alone                               | Shows the version of this program |
 
 A component can be written as `alert-dialog` or `AlertDialog`. The app has one version for all its components, so
 `add --version` with another one moves all of them.
 
 If a command fails while it changes the app, the files that it changed are put back as they were.
+
+## Migrate from another library
+
+```sh
+npx pixy-ui skill add migrate
+```
+
+It writes the skill `migrate-to-pixy-ui` in `.claude/skills/`, and in `.agents/skills/` if the app has a `.agents`
+folder. With it, the agent of the app moves it from shadcn/ui or HeroUI (React and Next.js), or from HeroUI Native
+(Expo). Running it again does not write over a file that you changed.
 
 ## Setup of the app
 

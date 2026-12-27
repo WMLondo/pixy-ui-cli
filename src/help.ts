@@ -10,12 +10,13 @@ Usage: pixy-ui <command> [options]
   update [component…]  Bring the newest version without writing over your changes (mode copy)
   list                 What there is for this app, and what is installed
   install [version]    Add the compiled packages to the app (mode package)
+  skill add migrate    Add the skill with which your agent migrates from shadcn/ui or HeroUI
 
 Options
-  --version <x.y.z>    init, add: a published version
+  --version <x.y.z>    init, add, skill: a published version
   --mode <mode>        init: copy or package
   --all                add: every component
-  --dry-run            add, update, install: say what would happen
+  --dry-run            add, update, install, skill: say what would happen
   -y, --yes            answer the questions with their defaults
   -h, --help           this help
   -v, --version        the version of this program

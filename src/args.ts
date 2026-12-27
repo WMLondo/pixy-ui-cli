@@ -1,7 +1,17 @@
 import { parseArgs } from 'node:util';
 import { CliError } from './errors.ts';
 
-export const COMMAND_NAMES = ['login', 'logout', 'status', 'init', 'add', 'update', 'list', 'install'] as const;
+export const COMMAND_NAMES = [
+  'login',
+  'logout',
+  'status',
+  'init',
+  'add',
+  'update',
+  'list',
+  'install',
+  'skill',
+] as const;
 export type CommandName = (typeof COMMAND_NAMES)[number];
 
 export type Flags = {
@@ -29,6 +39,7 @@ const ACCEPTED = {
   update: ['yes', 'dryRun'],
   list: [],
   install: ['yes', 'dryRun'],
+  skill: ['version', 'dryRun'],
 } as const satisfies Record<CommandName, ReadonlyArray<FlagName>>;
 
 /** How many words each command takes after its name. */
@@ -41,6 +52,7 @@ const MAX_POSITIONALS = {
   update: Number.POSITIVE_INFINITY,
   list: 0,
   install: 1,
+  skill: 2,
 } as const satisfies Record<CommandName, number>;
 
 const VERSION = /^\d+\.\d+\.\d+$/;

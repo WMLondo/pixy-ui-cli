@@ -11,7 +11,7 @@ export type Versions = { latest: string; versions: ReadonlyArray<string> };
 
 export type Manifest = { version: string; files: Readonly<Record<string, string>> };
 
-const FILE = /^((web|native)\.json|packages\/[a-z0-9][\w.-]*\.tgz)$/i;
+const FILE = /^((web|native|skills)\.json|packages\/[a-z0-9][\w.-]*\.tgz)$/i;
 
 export const sha256 = (content: string | Uint8Array): string => createHash('sha256').update(content).digest('hex');
 
