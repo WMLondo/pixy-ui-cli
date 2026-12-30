@@ -11,6 +11,8 @@ Usage: pixy-ui <command> [options]
   list                 What there is for this app, and what is installed
   install [version]    Add the compiled packages to the app (mode package)
   skill add migrate    Add the skill with which your agent migrates from shadcn/ui or HeroUI
+  skill add design-workspace
+                       Add the skills with which your agent designs an app in Figma, and builds it
 
 Options
   --version <x.y.z>    init, add, skill: a published version

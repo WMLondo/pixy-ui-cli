@@ -27,6 +27,17 @@ const AGENTS = '.agents/skills/migrate-to-pixy-ui';
 const start = (files: Record<string, string> = {}, published = service()) =>
   createApp({ files: { ...NEXT_APP, ...files }, service: published });
 
+const DESIGN = {
+  name: 'design-workspace',
+  skills: [
+    { folder: 'page', files: [{ path: 'SKILL.md', content: '# Page\n' }] },
+    { folder: 'moodboard-research', files: [{ path: 'references/process.md', content: '# Process\n' }] },
+  ],
+};
+
+const withSet = (set = DESIGN) =>
+  service({ 'skills.json': Buffer.from(JSON.stringify({ skills: [SKILL], sets: [set] })) });
+
 describe('skill add', () => {
   it('writes the files of the skill where Claude looks for it', async () => {
     const { app, system, output } = await start();
@@ -82,6 +93,33 @@ describe('skill add', () => {
     const { app, system, errors } = await start({}, service(skills(unsafe)));
     const before = await snapshot(app);
     assert.equal(await run(['skill', 'add', 'migrate'], system, commands), 1);
+    assert.match(errors.join('\n'), /outside its folder/);
+    assert.deepEqual(await snapshot(app), before);
+  });
+
+  it('writes every skill of a set, each one in its folder', async () => {
+    const { app, system, output } = await start({}, withSet());
+    assert.equal(await run(['skill', 'add', 'design-workspace'], system, commands), 0);
+    const written = await snapshot(app);
+    assert.equal(written['.claude/skills/page/SKILL.md'], '# Page\n');
+    assert.equal(written['.claude/skills/moodboard-research/references/process.md'], '# Process\n');
+    assert.equal(written[`${CLAUDE}/SKILL.md`], undefined);
+    assert.ok(output.includes('Ask your agent to use the skills of design-workspace: page, moodboard-research.'));
+  });
+
+  it('adds a set where there is no app yet, but not a skill that changes one', async () => {
+    const { app, system, errors } = await createApp({ files: { 'notes.md': 'notes' }, service: withSet() });
+    assert.equal(await run(['skill', 'add', 'migrate'], system, commands), 1);
+    assert.match(errors.join('\n'), /no package\.json/);
+    assert.equal(await run(['skill', 'add', 'design-workspace'], system, commands), 0);
+    assert.equal((await snapshot(app))['.claude/skills/page/SKILL.md'], '# Page\n');
+  });
+
+  it('writes nothing of a set with a file outside its folder', async () => {
+    const unsafe = { ...DESIGN, skills: [{ folder: '../page', files: [] }] };
+    const { app, system, errors } = await start({}, withSet(unsafe));
+    const before = await snapshot(app);
+    assert.equal(await run(['skill', 'add', 'design-workspace'], system, commands), 1);
     assert.match(errors.join('\n'), /outside its folder/);
     assert.deepEqual(await snapshot(app), before);
   });

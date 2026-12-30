@@ -44,17 +44,18 @@ without a token.
 
 ## Commands
 
-| Command               | What it does                                               |
-| --------------------- | ---------------------------------------------------------- |
-| `login`               | Opens the browser to approve this computer                 |
-| `logout`              | Revokes the token of this computer                         |
-| `status`              | Says who is signed in, and the mode and version of the app |
-| `init`                | Sets up tokens and styles in the app                       |
-| `add <component…>`    | Copies components into the app (mode `copy`)               |
-| `update [component…]` | Brings the newest version without writing over changes     |
-| `list`                | Lists what there is for the app, and what is installed     |
-| `install [version]`   | Adds the compiled packages to the app (mode `package`)     |
-| `skill add migrate`   | Adds the skill with which an agent migrates to pixy-ui     |
+| Command                      | What it does                                                               |
+| ---------------------------- | -------------------------------------------------------------------------- |
+| `login`                      | Opens the browser to approve this computer                                 |
+| `logout`                     | Revokes the token of this computer                                         |
+| `status`                     | Says who is signed in, and the mode and version of the app                 |
+| `init`                       | Sets up tokens and styles in the app                                       |
+| `add <component…>`           | Copies components into the app (mode `copy`)                               |
+| `update [component…]`        | Brings the newest version without writing over changes                     |
+| `list`                       | Lists what there is for the app, and what is installed                     |
+| `install [version]`          | Adds the compiled packages to the app (mode `package`)                     |
+| `skill add migrate`          | Adds the skill with which an agent migrates to pixy-ui                     |
+| `skill add design-workspace` | Adds the skills with which an agent designs an app in Figma, and builds it |
 
 | Option              | Commands                            | What it does                      |
 | ------------------- | ----------------------------------- | --------------------------------- |
@@ -80,6 +81,16 @@ npx pixy-ui skill add migrate
 It writes the skill `migrate-to-pixy-ui` in `.claude/skills/`, and in `.agents/skills/` if the app has a `.agents`
 folder. With it, the agent of the app moves it from shadcn/ui or HeroUI (React and Next.js), or from HeroUI Native
 (Expo). Running it again does not write over a file that you changed.
+
+## Design an app
+
+```sh
+npx pixy-ui skill add design-workspace
+```
+
+It writes a set of 13 skills, each one in its folder of `.claude/skills/`. They go from the research to the code: `moodboard-research`,
+`response-questions`, `wireframes`, `visual-style-pass`, `redesign-visual`, `refining`, `page`, `page-refining`, `flow`, `flow-refining`,
+`variable`, `component` and `design-to-code`. They need the MCP servers of Figma and Mobbin. The folder does not need an app yet.
 
 ## Setup of the app
 

@@ -1,6 +1,6 @@
 {
   "name": "pixy-ui",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "The command of pixy-ui: signs in and installs the library in an app. It has no library code.",
   "keywords": [
     "cli",
