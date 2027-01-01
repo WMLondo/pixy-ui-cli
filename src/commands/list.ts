@@ -1,8 +1,9 @@
 import { type PixyConfig, readConfig } from '../config.ts';
 import { getManifest, getRegistry, getSwiftCatalog, resolveVersion } from '../downloads.ts';
-import { detectFramework, platformOf, readPackage } from '../project.ts';
+import { platformOf } from '../project.ts';
 import type { Platform } from '../registry.ts';
 import type { Command } from '../run.ts';
+import { detectApp } from '../swift-app.ts';
 import type { System } from '../system.ts';
 
 /** `added` if it was asked for, `used` if another one brought it. In words, so that it can be read anywhere. */
@@ -20,9 +21,14 @@ const namesOf = async (system: System, version: string, platform: Platform): Pro
   return found.map(({ name }) => name);
 };
 
+const platformHere = async (folder: string): Promise<Platform> => {
+  const app = await detectApp(folder);
+  return app.platform === 'swift' ? 'swift' : platformOf(app.framework);
+};
+
 export const list: Command = async (system) => {
   const config = await readConfig(system.cwd);
-  const platform = config?.platform ?? platformOf(detectFramework(await readPackage(system.cwd)));
+  const platform = config?.platform ?? (await platformHere(system.cwd));
   const version = config?.version ?? (await resolveVersion(system, undefined));
   const names = await namesOf(system, version, platform);
 

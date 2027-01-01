@@ -18,7 +18,8 @@ export type PackageManager = 'pnpm' | 'npm' | 'yarn' | 'bun';
 export const readPackage = async (folder: string): Promise<PackageJson> => {
   const file = join(folder, 'package.json');
   const content = await readFile(file, 'utf8').catch(() => null);
-  if (content === null) throw new CliError('There is no package.json here. Run this in the folder of your app.');
+  if (content === null)
+    throw new CliError('There is no package.json and no Xcode project here. Run this in the folder of your app.');
   try {
     return JSON.parse(content) as PackageJson;
   } catch {
