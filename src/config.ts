@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { CliError } from './errors.ts';
-import { isInside, type Platform } from './registry.ts';
+import { type CodePlatform, isInside, type Platform } from './registry.ts';
 
 export type Mode = 'copy' | 'package';
 
@@ -16,6 +16,10 @@ export type PixyConfig = {
   files?: Record<string, string>;
   /** Mode `copy`. The components that were asked for. */
   components?: Array<string>;
+  /** `swift`. The project, from the folder of this file: `MyApp.xcodeproj`. */
+  project?: string;
+  /** `swift`. The target that links the library. Without it, the app was linked by hand. */
+  target?: string;
 };
 
 export const CONFIG_FILE = 'pixy-ui.json';
@@ -32,10 +36,11 @@ export const readConfig = async (app: string): Promise<PixyConfig | null> => {
     config = undefined;
   }
   const isValid =
-    (config?.platform === 'web' || config?.platform === 'native') &&
-    (config.mode === 'copy' || config.mode === 'package') &&
+    (config?.platform === 'web' || config?.platform === 'native' || config?.platform === 'swift') &&
+    (config.mode === 'package' || (config.mode === 'copy' && config.platform !== 'swift')) &&
     /^\d+\.\d+\.\d+$/.test(config.version) &&
     (config.dir === undefined || isInside(config.dir)) &&
+    (config.project === undefined || isInside(config.project)) &&
     Object.keys(config.files ?? {}).every(isInside);
   if (config === undefined || !isValid)
     throw new CliError(`${CONFIG_FILE} is not valid. Fix it, or delete it and run \`pixy-ui init\`.`);
@@ -46,6 +51,15 @@ export const requireConfig = async (app: string): Promise<PixyConfig> => {
   const config = await readConfig(app);
   if (config === null) throw new CliError(`This app has no ${CONFIG_FILE}. Run \`pixy-ui init\` first.`);
   return config;
+};
+
+/** The platform of an app in the mode `copy`, which Swift does not have. */
+export const requireCopy = (config: PixyConfig): CodePlatform => {
+  if (config.platform === 'swift') {
+    throw new CliError('Swift only has the mode package. To change the version, use `pixy-ui install`.');
+  }
+  requireMode(config, 'copy');
+  return config.platform;
 };
 
 export const requireMode = (config: PixyConfig, mode: Mode): void => {

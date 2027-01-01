@@ -8,7 +8,7 @@ import { CliError } from './errors.ts';
 import { setYamlOverride } from './overrides.ts';
 import { type Command, installCommands, neededPackages, runInstall } from './packages.ts';
 import { detectFramework, findWorkspace, type PackageJson, readPackage, type Workspace } from './project.ts';
-import type { Platform, RegistryItem } from './registry.ts';
+import type { CodePlatform, RegistryItem } from './registry.ts';
 import type { System } from './system.ts';
 import { readPackedManifest } from './tarball.ts';
 
@@ -27,13 +27,13 @@ export type InstallPlan = {
 
 type Options = {
   system: System;
-  platform: Platform;
+  platform: CodePlatform;
   version: string;
   /** Packages that the set up of the app needs too. */
   extra?: ReadonlyArray<RegistryItem>;
 };
 
-const libraryOf = (platform: Platform): string => (platform === 'web' ? 'react' : 'react-native');
+const libraryOf = (platform: CodePlatform): string => (platform === 'web' ? 'react' : 'react-native');
 
 /** The peers that a package cannot work without, as an item of the registry. */
 const peersOf = (manifest: Record<string, unknown>): RegistryItem => {

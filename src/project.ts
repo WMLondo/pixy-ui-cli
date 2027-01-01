@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { CliError } from './errors.ts';
-import type { Platform } from './registry.ts';
+import type { CodePlatform } from './registry.ts';
 
 export type PackageJson = {
   packageManager?: string;
@@ -36,7 +36,7 @@ export const detectFramework = (json: PackageJson): Framework => {
   throw new CliError('This is not an app of Expo, Next.js or React with Vite. Run this in the folder of your app.');
 };
 
-export const platformOf = (framework: Framework): Platform => (framework === 'expo' ? 'native' : 'web');
+export const platformOf = (framework: Framework): CodePlatform => (framework === 'expo' ? 'native' : 'web');
 
 const LOCKFILES: ReadonlyArray<readonly [string, PackageManager]> = [
   ['pnpm-lock.yaml', 'pnpm'],

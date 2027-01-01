@@ -1,6 +1,9 @@
 import { CliError } from './errors.ts';
 
-export type Platform = 'web' | 'native';
+export type Platform = 'web' | 'native' | 'swift';
+
+/** The ones whose components can be copied. Swift goes whole, as a package. */
+export type CodePlatform = Exclude<Platform, 'swift'>;
 
 export type RegistryFile = { path: string; content: string };
 
@@ -15,7 +18,7 @@ export type RegistryItem = {
 
 export type Registry = {
   version: string;
-  platform: Platform;
+  platform: CodePlatform;
   base: RegistryItem;
   items: ReadonlyArray<RegistryItem>;
 };

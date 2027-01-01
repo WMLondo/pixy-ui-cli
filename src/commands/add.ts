@@ -1,5 +1,5 @@
 import { changeApp } from '../change.ts';
-import { type PixyConfig, requireConfig, requireMode } from '../config.ts';
+import { type PixyConfig, requireConfig, requireCopy } from '../config.ts';
 import { applyCopy, planCopy, reportCopy } from '../copy.ts';
 import { getRegistry, resolveVersion } from '../downloads.ts';
 import { CliError } from '../errors.ts';
@@ -11,12 +11,12 @@ const union = (first: ReadonlyArray<string>, second: ReadonlyArray<string>): Arr
 
 export const add: Command = async (system, { positionals, flags }) => {
   const config = await requireConfig(system.cwd);
-  requireMode(config, 'copy');
+  const platform = requireCopy(config);
   if (positionals.length === 0 && !flags.all) {
     throw new CliError('Say which components, such as `pixy-ui add button`, or use --all.');
   }
   const version = flags.version === undefined ? config.version : await resolveVersion(system, flags.version);
-  const registry = await getRegistry(system, version, config.platform);
+  const registry = await getRegistry(system, version, platform);
   const asked = flags.all ? registry.items.map(({ name }) => name) : positionals.map(itemName);
   const installed = config.components ?? [];
   const components = union(installed, asked);

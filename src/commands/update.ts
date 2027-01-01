@@ -1,5 +1,5 @@
 import { changeApp } from '../change.ts';
-import { requireConfig, requireMode } from '../config.ts';
+import { requireConfig, requireCopy } from '../config.ts';
 import { applyCopy, planCopy, reportCopy } from '../copy.ts';
 import { getRegistry, resolveVersion } from '../downloads.ts';
 import { CliError } from '../errors.ts';
@@ -9,9 +9,9 @@ import { stateOf } from './list.ts';
 
 export const update: Command = async (system, { positionals, flags }) => {
   const config = await requireConfig(system.cwd);
-  requireMode(config, 'copy');
+  const platform = requireCopy(config);
   const version = await resolveVersion(system, undefined);
-  const registry = await getRegistry(system, version, config.platform);
+  const registry = await getRegistry(system, version, platform);
 
   const asked = positionals.map(itemName);
   const missing = asked.find((name) => stateOf(name, config) === null);
