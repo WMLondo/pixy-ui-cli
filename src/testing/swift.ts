@@ -1,7 +1,11 @@
+import type { Published } from './service.ts';
 import { tarballWith } from './tarball.ts';
 
 /** A version with its Swift package, such as the service publishes it. */
-export const publishSwift = (version: string, sources: Record<string, string> = { 'Button.swift': version }) => ({
+export const publishSwift = (
+  version: string,
+  sources: Record<string, string> = { 'Button.swift': version },
+): Published => ({
   version,
   files: {
     'swift.json': JSON.stringify({

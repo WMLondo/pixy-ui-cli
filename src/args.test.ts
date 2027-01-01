@@ -25,7 +25,8 @@ describe('parseCommand', () => {
   for (const [argv, message] of [
     [['remove'], /no command 'remove'/],
     [['status', '--all'], /`status` does not take --all/],
-    [['init', '--dry-run'], /does not take --dry-run/],
+    [['install', '--target', 'App'], /does not take --target/],
+    [['add', '--no-link'], /does not take --no-link/],
     [['list', 'button'], /does not take 'button'/],
     [['install', '1.0.0', '2.0.0'], /does not take '2.0.0'/],
     [['init', '--mode', 'link'], /not a mode/],

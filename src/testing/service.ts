@@ -32,7 +32,7 @@ export const registryOf = (version: string, items: Array<RegistryItem>, rest: Pa
   ...rest,
 });
 
-type Published = { version: string; files: Record<string, string | Buffer> };
+export type Published = { version: string; files: Record<string, string | Buffer> };
 
 export const publish = (registry: Registry, extra: Record<string, Buffer> = {}): Published => ({
   version: registry.version,

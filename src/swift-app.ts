@@ -18,7 +18,7 @@ const JS_PACKAGES = ['expo', 'next', 'vite', 'react-native'];
 const optionalPackage = async (folder: string): Promise<PackageJson | null> =>
   existsSync(join(folder, 'package.json')) ? readPackage(folder) : null;
 
-const findSwift = async (folder: string): Promise<SwiftApp | null> => {
+const findProject = async (folder: string): Promise<SwiftApp | null> => {
   // They write the `.xcodeproj` again each time, so a link in it would be lost.
   if (existsSync(join(folder, 'project.yml'))) return { kind: 'xcodegen' };
   if (existsSync(join(folder, 'Project.swift'))) return { kind: 'tuist' };
@@ -27,14 +27,19 @@ const findSwift = async (folder: string): Promise<SwiftApp | null> => {
   return existsSync(join(folder, 'Package.swift')) ? { kind: 'package' } : null;
 };
 
-/** What the app of a folder is made with. */
-export const detectApp = async (folder: string): Promise<App> => {
+/** The Swift app of a folder. `null` if there is none, or if the folder is of an app of JavaScript. */
+export const findSwiftApp = async (folder: string): Promise<SwiftApp | null> => {
   const json = await optionalPackage(folder);
   const isJs = json !== null && JS_PACKAGES.some((name) => hasPackage(json, name));
-  const swift = isJs ? null : await findSwift(folder);
+  return isJs ? null : findProject(folder);
+};
+
+/** What the app of a folder is made with. */
+export const detectApp = async (folder: string): Promise<App> => {
+  const swift = await findSwiftApp(folder);
   if (swift === null) {
-    const own = json ?? (await readPackage(folder));
-    return { platform: 'code', framework: detectFramework(own), json: own };
+    const json = await readPackage(folder);
+    return { platform: 'code', framework: detectFramework(json), json };
   }
   const parent = basename(folder) === 'ios' ? await optionalPackage(dirname(folder)) : null;
   if (parent !== null && (hasPackage(parent, 'react-native') || hasPackage(parent, 'expo'))) {

@@ -7,7 +7,8 @@ package has no component, style or token: without an account it downloads nothin
 
 - Node.js 22 or later.
 - An account in the pixy-ui service.
-- An app of Expo, Next.js, or React with Vite. Run the commands in its folder, where its `package.json` is.
+- An app of Expo, Next.js, or React with Vite, or an app of SwiftUI for iOS 18 or later. Run the commands in its folder, where its
+  `package.json` or its `.xcodeproj` is.
 
 ## Quick start
 
@@ -42,30 +43,49 @@ with the `.new` extension, for you to merge.
 The packages are saved in `.pixy-ui/` and installed from there. Commit that folder with your app: CI installs from it,
 without a token.
 
+## SwiftUI
+
+```sh
+npx pixy-ui init
+```
+
+In an app with an `.xcodeproj`, `init` saves the Swift package `PixyUI` in `.pixy-ui/PixyUI/` and links it to the target of the app. It
+only adds lines to `project.pbxproj`. Then `import PixyUI` works, also in CI: commit `.pixy-ui/` with the app. `install` brings another
+version. There are no modes, and `add` and `update` are not for Swift.
+
+| Option             | What it does                                                          |
+| ------------------ | --------------------------------------------------------------------- |
+| `--project <name>` | The `.xcodeproj`, when there are several                              |
+| `--target <name>`  | The target of the app, when there are several                         |
+| `--no-link`        | Does not change the project, and says how to link the package by hand |
+| `--dry-run`        | Says what would happen                                                |
+
+With XcodeGen, Tuist or a `Package.swift`, and in Linux and Windows, it saves the package and says the steps to link it.
+
 ## Commands
 
-| Command                      | What it does                                                               |
-| ---------------------------- | -------------------------------------------------------------------------- |
-| `login`                      | Opens the browser to approve this computer                                 |
-| `logout`                     | Revokes the token of this computer                                         |
-| `status`                     | Says who is signed in, and the mode and version of the app                 |
-| `init`                       | Sets up tokens and styles in the app                                       |
-| `add <component…>`           | Copies components into the app (mode `copy`)                               |
-| `update [component…]`        | Brings the newest version without writing over changes                     |
-| `list`                       | Lists what there is for the app, and what is installed                     |
-| `install [version]`          | Adds the compiled packages to the app (mode `package`)                     |
-| `skill add migrate`          | Adds the skill with which an agent migrates to pixy-ui                     |
-| `skill add design-workspace` | Adds the skills with which an agent designs an app in Figma, and builds it |
+| Command                      | What it does                                                                       |
+| ---------------------------- | ---------------------------------------------------------------------------------- |
+| `login`                      | Opens the browser to approve this computer                                         |
+| `logout`                     | Revokes the token of this computer                                                 |
+| `status`                     | Says who is signed in, and the mode and version of the app                         |
+| `init`                       | Sets up tokens and styles in the app                                               |
+| `add <component…>`           | Copies components into the app (mode `copy`)                                       |
+| `update [component…]`        | Brings the newest version without writing over changes                             |
+| `list`                       | Lists what there is for the app, and what is installed                             |
+| `install [version]`          | Adds the packages to the app, or changes their version (mode `package`, and Swift) |
+| `skill add migrate`          | Adds the skill with which an agent migrates to pixy-ui                             |
+| `skill add design-workspace` | Adds the skills with which an agent designs an app in Figma, and builds it         |
 
-| Option              | Commands                            | What it does                      |
-| ------------------- | ----------------------------------- | --------------------------------- |
-| `--version <x.y.z>` | `init`, `add`, `skill`              | Uses a published version          |
-| `--mode <mode>`     | `init`                              | `copy` or `package`               |
-| `--all`             | `add`                               | Adds every component              |
-| `--dry-run`         | `add`, `update`, `install`, `skill` | Says what would happen            |
-| `-y`, `--yes`       | `init`                              | Takes the default answer: `copy`  |
-| `-h`, `--help`      | All                                 | Shows the help                    |
-| `-v`, `--version`   | Alone                               | Shows the version of this program |
+| Option              | Commands                                                 | What it does                      |
+| ------------------- | -------------------------------------------------------- | --------------------------------- |
+| `--version <x.y.z>` | `init`, `add`, `skill`                                   | Uses a published version          |
+| `--mode <mode>`     | `init`                                                   | `copy` or `package`               |
+| `--all`             | `add`                                                    | Adds every component              |
+| `--dry-run`         | `add`, `update`, `install`, `skill`, and `init` in Swift | Says what would happen            |
+| `-y`, `--yes`       | `init`                                                   | Takes the default answer: `copy`  |
+| `-h`, `--help`      | All                                                      | Shows the help                    |
+| `-v`, `--version`   | Alone                                                    | Shows the version of this program |
 
 A component can be written as `alert-dialog` or `AlertDialog`. The app has one version for all its components, so
 `add --version` with another one moves all of them.
@@ -111,7 +131,7 @@ the service.
 | `PIXY_UI_TOKEN` | A download token. It wins over `login`                                                     |
 | `PIXY_UI_URL`   | Another service, instead of `https://ui.pixydev.net`. `https` only, or `http` on localhost |
 
-Without a terminal, `init` needs `--mode` or `--yes`.
+Without a terminal, `init` needs `--mode` or `--yes`. In a Swift app, it needs `--project` or `--target` if there are several.
 
 ## Files and security
 

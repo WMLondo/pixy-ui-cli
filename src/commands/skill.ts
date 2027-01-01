@@ -8,6 +8,7 @@ import { CliError } from '../errors.ts';
 import { readPackage } from '../project.ts';
 import type { Command } from '../run.ts';
 import { readSkills, type SkillSet } from '../skills.ts';
+import { findSwiftApp } from '../swift-app.ts';
 import type { System } from '../system.ts';
 
 const USAGE = 'Say which skill: `pixy-ui skill add migrate` or `pixy-ui skill add design-workspace`.';
@@ -63,7 +64,11 @@ export const skill: Command = async (system, { positionals, flags }) => {
     flags.version === undefined && config !== null ? config.version : await resolveVersion(system, flags.version);
   const found = await getSkill(system, version, name);
   // A skill changes an app. A set can start before the app exists.
-  if (!found.isSet) await readPackage(system.cwd);
+  if (!found.isSet) {
+    const isSwift = config === null ? (await findSwiftApp(system.cwd)) !== null : config.platform === 'swift';
+    if (isSwift) throw new CliError(`The skill ${name} is for apps of React and React Native, and not for Swift.`);
+    await readPackage(system.cwd);
+  }
   const planned = await plan(system.cwd, found);
   const added = planned.filter(({ state }) => state === 'new');
 

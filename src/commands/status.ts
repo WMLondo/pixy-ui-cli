@@ -10,6 +10,13 @@ export const status: Command = async (system) => {
       ? 'This folder is not set up: there is no pixy-ui.json.'
       : `This app: ${config.platform}, mode ${config.mode}, version ${config.version}.`,
   );
+  if (config?.platform === 'swift') {
+    system.out(
+      config.target === undefined
+        ? 'PixyUI was linked by hand in this app.'
+        : `PixyUI is linked to the target ${config.target} of ${config.project}.`,
+    );
+  }
   const url = serviceUrl(system);
   const token = await requireToken(system, url);
   system.out(

@@ -5,11 +5,13 @@ import { CONFIG_FILE, type Mode, type PixyConfig, readConfig } from '../config.t
 import { applyCopy, planCopy, reportCopy } from '../copy.ts';
 import { getRegistry, resolveVersion } from '../downloads.ts';
 import { CliError } from '../errors.ts';
+import { initSwift } from '../init-swift.ts';
 import { applyInstall, planInstall, reportInstall } from '../install-packages.ts';
-import { detectFramework, type Framework, type PackageJson, platformOf, readPackage } from '../project.ts';
+import { type Framework, type PackageJson, platformOf } from '../project.ts';
 import type { Command } from '../run.ts';
 import { setUpNative } from '../setup/native.ts';
 import { setUpWeb, webPackages } from '../setup/web.ts';
+import { detectApp } from '../swift-app.ts';
 import { canAsk, type System } from '../system.ts';
 
 const askMode = (system: System): Promise<Mode> =>
@@ -69,6 +71,13 @@ const initCopy = async (system: System, { framework, json, version }: Setup): Pr
   system.outro('Ready. Add a component with `pixy-ui add button`.');
 };
 
+const SWIFT_FLAGS = [
+  ['dryRun', '--dry-run'],
+  ['project', '--project'],
+  ['target', '--target'],
+  ['noLink', '--no-link'],
+] as const;
+
 export const init: Command = async (system, { flags }) => {
   const existing = await readConfig(system.cwd);
   if (existing !== null) {
@@ -76,8 +85,12 @@ export const init: Command = async (system, { flags }) => {
       `This app is already set up, in the mode ${existing.mode}: see ${CONFIG_FILE}. Use \`pixy-ui ${existing.mode === 'copy' ? 'add' : 'install'}\`.`,
     );
   }
-  const json = await readPackage(system.cwd);
-  const framework = detectFramework(json);
+  const app = await detectApp(system.cwd);
+  if (app.platform === 'swift') return initSwift(system, app.swift, flags);
+  const extra = SWIFT_FLAGS.find(([name]) => flags[name]);
+  if (extra !== undefined)
+    throw new CliError(`\`init\` only takes ${extra[1]} in a Swift app. Run \`pixy-ui --help\`.`);
+  const { framework, json } = app;
   system.intro('pixy-ui init');
   const mode = await chooseMode(system, flags.mode, flags.yes);
   const version = await resolveVersion(system, flags.version);

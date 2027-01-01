@@ -20,6 +20,10 @@ export type Flags = {
   yes: boolean;
   dryRun: boolean;
   all: boolean;
+  /** `init` in a Swift app. They are not there if nobody wrote them. */
+  project?: string;
+  target?: string;
+  noLink?: boolean;
 };
 
 export type Parsed =
@@ -34,7 +38,7 @@ const ACCEPTED = {
   login: [],
   logout: [],
   status: [],
-  init: ['version', 'mode', 'yes'],
+  init: ['version', 'mode', 'yes', 'dryRun', 'project', 'target', 'noLink'],
   add: ['version', 'yes', 'dryRun', 'all'],
   update: ['yes', 'dryRun'],
   list: [],
@@ -59,7 +63,9 @@ const VERSION = /^\d+\.\d+\.\d+$/;
 
 const isCommand = (name: string): name is CommandName => (COMMAND_NAMES as ReadonlyArray<string>).includes(name);
 
-const written = (flag: FlagName): string => (flag === 'dryRun' ? '--dry-run' : `--${flag}`);
+const WRITTEN: Partial<Record<FlagName, string>> = { dryRun: '--dry-run', noLink: '--no-link' };
+
+const written = (flag: FlagName): string => WRITTEN[flag] ?? `--${flag}`;
 
 export const checkVersion = (version: string): string => {
   if (!VERSION.test(version)) throw new CliError(`'${version}' is not a version. Write it as 1.2.3.`);
@@ -78,6 +84,9 @@ const read = (argv: ReadonlyArray<string>) => {
         yes: { type: 'boolean', short: 'y' },
         'dry-run': { type: 'boolean' },
         all: { type: 'boolean' },
+        project: { type: 'string' },
+        target: { type: 'string' },
+        'no-link': { type: 'boolean' },
       },
     });
   } catch (error) {
@@ -103,6 +112,9 @@ export const parseCommand = (argv: ReadonlyArray<string>): Parsed => {
     yes: values.yes ?? false,
     dryRun: values['dry-run'] ?? false,
     all: values.all ?? false,
+    ...(values.project !== undefined && { project: values.project }),
+    ...(values.target !== undefined && { target: values.target }),
+    ...(values['no-link'] && { noLink: true }),
   };
   const accepted: ReadonlyArray<FlagName> = ACCEPTED[name];
   const extra = (Object.keys(flags) as Array<FlagName>).find((flag) => flags[flag] && !accepted.includes(flag));
